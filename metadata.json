@@ -1,0 +1,6 @@
+{
+  "name": "Phantom Jet",
+  "description": "Side-scrolling jetpack bubble shooter across 15 spooky levels with tap-to-fly boosters, weapon upgrades, clones, and haunted soundscapes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

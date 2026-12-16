@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Stores player campaign progress, cumulative green coins, total score, and audio preference.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "highestUnlockedLevel": {
+          "type": "integer",
+          "description": "Highest unlocked level from 1 to 15."
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Cumulative green money collected."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Cumulative high score across levels."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether spooky sound effects and soundtrack are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (clients write FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was updated (clients write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "highestUnlockedLevel",
+        "totalCoins",
+        "totalScore",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelRecord": {
+      "title": "LevelRecord",
+      "description": "Stores per-level completion, star rating, best score, and highest weapon tier reached.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "levelNumber": {
+          "type": "integer",
+          "description": "Campaign level number from 1 to 15."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Best score achieved on this level."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Stars earned from 0 to 3."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "True if the level has been completed."
+        },
+        "maxWeaponTier": {
+          "type": "integer",
+          "description": "Highest weapon upgrade tier reached (1 to 5)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created (clients write FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was updated (clients write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "levelNumber",
+        "bestScore",
+        "stars",
+        "completed",
+        "maxWeaponTier",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Per-user profile and campaign unlock state."
+    },
+    "/users/{userId}/levelScores/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelRecord" },
+      "description": "Per-user, per-level best score and star completion records."
+    }
+  }
+}

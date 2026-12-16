@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 15 &&
+             data.totalCoins is int && data.totalCoins >= 0 && data.totalCoins <= 100000000 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000 &&
+             data.soundEnabled is bool;
+    }
+
+    function isValidLevelRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 15 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+             data.completed is bool &&
+             data.maxWeaponTier is int && data.maxWeaponTier >= 1 && data.maxWeaponTier <= 5;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'highestUnlockedLevel', 'totalCoins', 'totalScore', 'soundEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'highestUnlockedLevel', 'totalCoins', 'totalScore', 'soundEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidPlayerProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidPlayerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'highestUnlockedLevel', 'totalCoins', 'totalScore', 'soundEnabled', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isOwner(userId) && isValidId(userId);
+
+      match /levelScores/{levelId} {
+        allow get: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidId(levelId);
+        allow list: if isSignedIn() && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(levelId) &&
+                         incoming().keys().hasAll(['userId', 'levelNumber', 'bestScore', 'stars', 'completed', 'maxWeaponTier', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'levelNumber', 'bestScore', 'stars', 'completed', 'maxWeaponTier', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidLevelRecord(incoming());
+
+        allow update: if isSignedIn() &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(levelId) &&
+                         isValidLevelRecord(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().levelNumber == existing().levelNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['bestScore', 'stars', 'completed', 'maxWeaponTier', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isOwner(userId) && isValidId(userId) && isValidId(levelId);
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Phantom Jet</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="tagline">Tap to fly. Blast spooky bubbles. Survive 15 haunted worlds.</string>
+    <string name="bubble_guide">Bubble Guide</string>
+    <string name="sign_out">Sign out</string>
+    <string name="pause_game">Pause</string>
+    <string name="resume_game">Resume</string>
+    <string name="retry_level">Retry Level</string>
+    <string name="next_level">Next Level</string>
+    <string name="back_to_map">Level Map</string>
+    <string name="toggle_sound">Toggle Sound</string>
+</resources>
